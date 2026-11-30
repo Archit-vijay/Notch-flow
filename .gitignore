@@ -1,0 +1,42 @@
+## Build outputs & IDE files
+[Bb]in/
+[Oo]bj/
+out/
+Publish/
+publish/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+## Test & coverage artifacts
+[Tt]est[Rr]esults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+## Runtime logs, local caches, & encrypted secrets
+*.log
+crash.log
+startup_success.log
+startup_error.log
+dispatcher_error.log
+startup_catch.log
+*.enc
+settings.json
+web_shortcuts.json
+audio_cache/
+
+## OS & temporary artifacts
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.tmp
+*.bak
