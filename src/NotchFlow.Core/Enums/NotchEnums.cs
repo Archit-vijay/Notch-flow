@@ -13,5 +13,6 @@ public enum WidgetTab
     Media,
     AI,
     Converter,
-    Tools
+    Tools,
+    CallCheck
 }

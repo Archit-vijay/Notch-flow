@@ -26,6 +26,8 @@ Pinned at the top center of the primary display, NotchFlow expands smoothly on h
   - Drop images (`.png`, `.jpg`, `.bmp`, `.gif`, `.tiff`), text/data (`.md`, `.json`, `.txt`), or audio/video files onto the notch for quick local conversions (uses `ffmpeg` from `PATH` for audio/video formats).
 - **System Controls & Global Shortcut**
   - CoreAudio master speaker volume slider, live microphone mute toggle (`Ctrl + Alt + M`), quick links to Wi-Fi and Bluetooth settings, and live clipboard snippet preview.
+- **Ready for Calls (`CallCheckViewModel`)**
+  - Two-column pre-call check drawer with a large circular mic mute toggle, active speaker/microphone device selectors, stereo speaker chime test, live microphone RMS level test (with inline emerald level bar), and a mirrored native WinRT webcam preview (`CameraPreviewWindow`, with fallback to `microsoft.windows.camera:`).
 - **Zero-Focus-Stealing Window**
   - Enforces `WS_EX_NOACTIVATE` + `WS_EX_TOOLWINDOW` and suppresses `WM_MOUSEACTIVATE` unless interacting directly inside a text input.
 
@@ -50,7 +52,7 @@ NotchFlow/
 │   ├── NotchFlow.Services/    # PlatformLauncherService, GSMTC bridge, Notifications, CoreAudio, AI, FileConverter, DPAPI storage
 │   └── NotchFlow.App/         # WPF presentation layer, ViewModels, Views, sprites
 ├── tests/
-│   └── NotchFlow.Tests/       # Unit & service tests (PixelCatEngine, notifications, launcher, GSMTC, converter, audio)
+│   └── NotchFlow.Tests/       # Unit & service tests (PixelCatEngine, notifications, call check, launcher, GSMTC, converter, audio)
 ├── docs/
 │   └── DECISIONS.md           # Architectural Decision Records (ADRs)
 ├── ROADMAP.md

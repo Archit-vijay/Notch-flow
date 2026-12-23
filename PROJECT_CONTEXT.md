@@ -47,14 +47,14 @@ NotchFlow is structured into decoupled layers to ensure responsiveness, safety, 
 |                         VIEW-MODEL LAYER                                |
 |                   (CommunityToolkit.Mvvm)                               |
 |                                                                         |
-|    NotchViewModel        MediaViewModel       NotificationViewModel     |
+|  NotchViewModel · MediaViewModel · NotificationViewModel · CallCheckVM  |
 +------------------------------------+------------------------------------+
                                      | Models
 +------------------------------------+------------------------------------+
 |                       CORE & DOMAIN LAYER                               |
 |                                                                         |
 |  - PixelCatEngine   - WebLauncherItem / SystemMediaSnapshot             |
-|  - WidgetTab / NotchState   - SystemNotificationItem                    |
+|  - WidgetTab / NotchState   - SystemNotificationItem / AudioDeviceItem  |
 +------------------------------------+------------------------------------+
                                      |
          +---------------------------+---------------------------+

@@ -50,11 +50,11 @@ NotchFlow/
     ├── NotchFlow.App/          # WPF Presentation layer (Views, ViewModels, Controls)
     │   ├── Controls/           # PixelCatSprites
     │   ├── Converters/         # InverseBoolToVisibilityConverter
-    │   ├── ViewModels/         # NotchViewModel, MediaViewModel, NotificationViewModel
-    │   └── Views/              # NotchWindow.xaml, SettingsWindow.xaml
+    │   ├── ViewModels/         # NotchViewModel, MediaViewModel, NotificationViewModel, CallCheckViewModel
+    │   └── Views/              # NotchWindow.xaml, SettingsWindow.xaml, CameraPreviewWindow.xaml
     ├── NotchFlow.Core/         # Shared enums, domain models, and PixelCatEngine
     │   ├── Enums/              # NotchState, WidgetTab
-    │   ├── Models/             # MediaModels.cs, NotificationModels.cs
+    │   ├── Models/             # MediaModels.cs, NotificationModels.cs, AudioModels.cs
     │   └── Pets/               # PixelCatEngine
     ├── NotchFlow.Native/       # Low-level Windows OS interop
     │   ├── Hooks/              # NonActivatingWindowHook

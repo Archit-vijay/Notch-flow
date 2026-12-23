@@ -48,7 +48,8 @@ public partial class App : Application
             var aiService    = new AiAssistantService();
             var mediaVm      = new MediaViewModel(_gsmtc, launcher);
             var notifVm      = new NotificationViewModel(_notifications);
-            _notchVm         = new NotchViewModel(mediaVm, notifVm, audioService, aiService);
+            var callCheckVm  = new CallCheckViewModel(audioService);
+            _notchVm         = new NotchViewModel(mediaVm, notifVm, callCheckVm, audioService, aiService);
 
             _notchWindow = new NotchWindow(_notchVm);
             _notchWindow.Show();

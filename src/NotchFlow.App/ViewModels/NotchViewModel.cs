@@ -22,6 +22,7 @@ public partial class NotchViewModel : ObservableObject, IDisposable
 
     public MediaViewModel Media { get; }
     public NotificationViewModel Notifications { get; }
+    public CallCheckViewModel CallCheck { get; }
     public AiAssistantService AiService => _ai;
 
     [ObservableProperty]
@@ -46,6 +47,7 @@ public partial class NotchViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsAiTab))]
     [NotifyPropertyChangedFor(nameof(IsConverterTab))]
     [NotifyPropertyChangedFor(nameof(IsToolsTab))]
+    [NotifyPropertyChangedFor(nameof(IsCallCheckTab))]
     private WidgetTab _activeTab = WidgetTab.WebSurfing;
 
     public bool IsWebSurfingTab    => ActiveTab == WidgetTab.WebSurfing;
@@ -54,6 +56,7 @@ public partial class NotchViewModel : ObservableObject, IDisposable
     public bool IsAiTab            => ActiveTab == WidgetTab.AI;
     public bool IsConverterTab     => ActiveTab == WidgetTab.Converter;
     public bool IsToolsTab         => ActiveTab == WidgetTab.Tools;
+    public bool IsCallCheckTab     => ActiveTab == WidgetTab.CallCheck;
 
     // ── System Audio (real hardware state) ─────────────────────────────────
     [ObservableProperty]
@@ -111,10 +114,16 @@ public partial class NotchViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<string> ConverterTargets { get; } = [];
 
-    public NotchViewModel(MediaViewModel media, NotificationViewModel notifications, SystemAudioService audio, AiAssistantService ai)
+    public NotchViewModel(
+        MediaViewModel media,
+        NotificationViewModel notifications,
+        CallCheckViewModel callCheck,
+        SystemAudioService audio,
+        AiAssistantService ai)
     {
         Media         = media;
         Notifications = notifications;
+        CallCheck     = callCheck;
         _audio        = audio;
         _ai           = ai;
 
@@ -206,6 +215,8 @@ public partial class NotchViewModel : ObservableObject, IDisposable
             RefreshSystemStatus();
         else if (tab == WidgetTab.Notifications)
             _ = Notifications.RefreshIfAllowedAsync();
+        else if (tab == WidgetTab.CallCheck)
+            CallCheck.RefreshDevices();
     }
 
     [RelayCommand]
@@ -383,6 +394,7 @@ public partial class NotchViewModel : ObservableObject, IDisposable
     {
         Media.Dispose();
         Notifications.Dispose();
+        CallCheck.Dispose();
         _audio.Dispose();
         _ai.Dispose();
     }

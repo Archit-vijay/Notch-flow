@@ -24,6 +24,7 @@ public partial class NotchWindow : Window
     private DateTime _lastCatTickUtc;
     private GlobalHotkeyHook? _hotkeyHook;
     private Storyboard? _equalizerStoryboard;
+    private CameraPreviewWindow? _cameraPreview;
     private bool _isScrubbing;
 
     public NotchWindow(NotchViewModel viewModel)
@@ -177,6 +178,7 @@ public partial class NotchWindow : Window
     {
         _catTimer.Stop();
         _hotkeyHook?.Dispose();
+        try { _cameraPreview?.Close(); } catch { }
     }
 
     private void RenderCatSprite()
@@ -353,6 +355,80 @@ public partial class NotchWindow : Window
             var win = new SettingsWindow(_viewModel.AiService);
             win.ShowDialog();
         });
+    }
+
+    private void SpeakerSelectorButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn) return;
+        _viewModel.CallCheck.RefreshDevices();
+        OpenAudioDeviceMenu(
+            btn,
+            _viewModel.CallCheck.OutputDevices,
+            _viewModel.CallCheck.SelectedOutputName,
+            item => _viewModel.CallCheck.SelectOutputDevice(item));
+    }
+
+    private void MicSelectorButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn) return;
+        _viewModel.CallCheck.RefreshDevices();
+        OpenAudioDeviceMenu(
+            btn,
+            _viewModel.CallCheck.InputDevices,
+            _viewModel.CallCheck.SelectedInputName,
+            item => _viewModel.CallCheck.SelectInputDevice(item));
+    }
+
+    private static void OpenAudioDeviceMenu(
+        Button anchor,
+        IEnumerable<Core.Models.AudioDeviceItem> devices,
+        string selectedName,
+        Action<Core.Models.AudioDeviceItem> onSelected)
+    {
+        var menu = new ContextMenu
+        {
+            PlacementTarget = anchor,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            Background = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#14141B")),
+            Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#F4F4F8")),
+            BorderBrush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#26FFFFFF"))
+        };
+
+        bool any = false;
+        foreach (var dev in devices)
+        {
+            any = true;
+            var captured = dev;
+            var item = new MenuItem
+            {
+                Header = dev.Name,
+                IsChecked = string.Equals(dev.Name, selectedName, StringComparison.OrdinalIgnoreCase),
+                Foreground = menu.Foreground
+            };
+            item.Click += (_, _) => onSelected(captured);
+            menu.Items.Add(item);
+        }
+
+        if (!any)
+        {
+            menu.Items.Add(new MenuItem { Header = "No active devices found", IsEnabled = false });
+        }
+
+        menu.IsOpen = true;
+    }
+
+    private void CheckCamera_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cameraPreview is { IsLoaded: true })
+        {
+            _cameraPreview.Close();
+            _cameraPreview = null;
+            return;
+        }
+
+        _cameraPreview = new CameraPreviewWindow();
+        _cameraPreview.Closed += (_, _) => _cameraPreview = null;
+        _cameraPreview.Show();
     }
 
     private void Scrubber_MouseEnter(object sender, MouseEventArgs e)

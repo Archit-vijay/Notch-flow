@@ -468,6 +468,36 @@
                                             Visibility="{Binding IsToolsTab, Converter={StaticResource BoolToVisibility}}" Width="10" />
                                 </StackPanel>
                             </Button>
+
+                            <!-- Call Check Tab (Headphones icon matching reference) -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="{x:Static enums:WidgetTab.CallCheck}"
+                                    ToolTip="Ready for calls" Style="{StaticResource DockIconButtonStyle}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Grid Width="15" Height="14">
+                                        <Path Data="{StaticResource IconHeadphones}" StrokeThickness="1.75"
+                                              Width="13" Height="13" Stretch="Uniform"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="Stroke" Value="#5E5E68" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCallCheckTab}" Value="True">
+                                                            <Setter Property="Stroke" Value="#FFFFFF" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                        <Ellipse Width="5" Height="5" Fill="#FF453A"
+                                                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                 Margin="0,0,-1,0"
+                                                 Visibility="{Binding CallCheck.IsMicMuted, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                    <Border Height="2" CornerRadius="1" Background="#FFFFFF" Margin="0,3,0,0"
+                                            Visibility="{Binding IsCallCheckTab, Converter={StaticResource BoolToVisibility}}" Width="10" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
                         <!-- Right Quick Action: Settings -->
@@ -1424,6 +1454,234 @@
                                             </Border>
                                         </StackPanel>
                                     </Border>
+                                </Grid>
+
+                                <!-- ════════════════ 5. CALL CHECK TAB (HEADPHONES — EXACT REFERENCE LAYOUT) ════════════════ -->
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCallCheckTab}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="172" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Left: Large Circular Mic Mute Toggle + Status Text -->
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Button Command="{Binding CallCheck.ToggleMicMuteCommand}"
+                                                ToolTip="Toggle Microphone Mute (Ctrl+Alt+M)"
+                                                Cursor="Hand" Focusable="False"
+                                                Width="68" Height="68"
+                                                HorizontalAlignment="Center">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="MicCircle" CornerRadius="34" BorderThickness="1">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="#212126" />
+                                                                <Setter Property="BorderBrush" Value="#14FFFFFF" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding CallCheck.IsMicMuted}" Value="True">
+                                                                        <Setter Property="Background" Value="#2A1618" />
+                                                                        <Setter Property="BorderBrush" Value="#52FF453A" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid>
+                                                            <Path Data="{StaticResource IconMic}"
+                                                                  Stroke="#F4F4F8" StrokeThickness="1.9"
+                                                                  Width="24" Height="24" Stretch="Uniform"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                  Visibility="{Binding CallCheck.IsMicMuted, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                            <Path Data="{StaticResource IconMicOff}"
+                                                                  Stroke="#FF6B63" StrokeThickness="1.9"
+                                                                  Width="24" Height="24" Stretch="Uniform"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                  Visibility="{Binding CallCheck.IsMicMuted, Converter={StaticResource BoolToVisibility}}" />
+                                                        </Grid>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="MicCircle" Property="Opacity" Value="0.88" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="MicCircle" Property="Opacity" Value="0.72" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+
+                                        <TextBlock Text="{Binding CallCheck.MicStatusTitle}"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,12,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#F4F4F8" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CallCheck.IsMicMuted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#FF6B63" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+
+                                        <TextBlock Text="{Binding CallCheck.MicStatusHint}"
+                                                   FontSize="11" Foreground="#9A9AA6"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,2,0,0" />
+                                    </StackPanel>
+
+                                    <!-- Right: Ready for calls · Speaker & Mic Selectors + Test · Check camera -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,10,0">
+                                        <TextBlock Text="Ready for calls"
+                                                   FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                        <TextBlock Text="{Binding CallCheck.StatusSubtitle}"
+                                                   FontSize="11" Foreground="#8E8E98"
+                                                   Margin="0,2,0,12"
+                                                   TextTrimming="CharacterEllipsis" />
+
+                                        <!-- Row 1: Speaker Device Pill + Test Button -->
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button Grid.Column="0"
+                                                    Click="SpeakerSelectorButton_Click"
+                                                    ToolTip="Select speaker device"
+                                                    Cursor="Hand" Focusable="False"
+                                                    Height="30" HorizontalContentAlignment="Stretch">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="Bd" Background="#1A1A22" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="15" Padding="10,0">
+                                                            <ContentPresenter VerticalAlignment="Center" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="#23232D" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#28FFFFFF" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Path Grid.Column="0" Data="{StaticResource IconHeadphones}" Stroke="#B4B4BE" StrokeThickness="1.7"
+                                                          Width="12" Height="12" Stretch="Uniform" Margin="0,0,7,0"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding CallCheck.SelectedOutputName}"
+                                                               FontSize="11.2" FontWeight="Medium" Foreground="#E8E8EE"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <Path Grid.Column="2" Data="{StaticResource IconChevronDown}" Stroke="#8E8E98" StrokeThickness="1.7"
+                                                          Width="9" Height="9" Stretch="Uniform" Margin="7,0,0,0"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+
+                                            <Button Grid.Column="2"
+                                                    Content="{Binding CallCheck.SpeakerTestButtonText}"
+                                                    Command="{Binding CallCheck.ToggleSpeakerTestCommand}"
+                                                    Style="{StaticResource PillButtonStyle}"
+                                                    Background="#22222B" BorderBrush="#1CFFFFFF"
+                                                    Foreground="#F4F4F8" FontWeight="SemiBold"
+                                                    MinWidth="54" Height="30" Padding="13,0" />
+                                        </Grid>
+
+                                        <!-- Row 2: Microphone Device Pill (with live level bar) + Test Button -->
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Button Grid.Column="0"
+                                                    Click="MicSelectorButton_Click"
+                                                    ToolTip="Select microphone device"
+                                                    Cursor="Hand" Focusable="False"
+                                                    Height="30" HorizontalContentAlignment="Stretch">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="Bd" Background="#1A1A22" BorderBrush="#18FFFFFF" BorderThickness="1" CornerRadius="15" ClipToBounds="True">
+                                                            <Grid>
+                                                                <ContentPresenter VerticalAlignment="Center" Margin="10,0" />
+                                                                <ProgressBar Value="{Binding CallCheck.MicLevel}" Minimum="0" Maximum="1"
+                                                                             Height="2.5" VerticalAlignment="Bottom"
+                                                                             Background="Transparent" Foreground="#34D399"
+                                                                             Style="{StaticResource ElasticProgressBarStyle}"
+                                                                             Visibility="{Binding CallCheck.IsTestingMic, Converter={StaticResource BoolToVisibility}}" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="#23232D" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#28FFFFFF" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Path Grid.Column="0" Data="{StaticResource IconMic}" Stroke="#B4B4BE" StrokeThickness="1.7"
+                                                          Width="12" Height="12" Stretch="Uniform" Margin="0,0,7,0"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding CallCheck.SelectedInputName}"
+                                                               FontSize="11.2" FontWeight="Medium" Foreground="#E8E8EE"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <Path Grid.Column="2" Data="{StaticResource IconChevronDown}" Stroke="#8E8E98" StrokeThickness="1.7"
+                                                          Width="9" Height="9" Stretch="Uniform" Margin="7,0,0,0"
+                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+
+                                            <Button Grid.Column="2"
+                                                    Content="{Binding CallCheck.MicTestButtonText}"
+                                                    Command="{Binding CallCheck.ToggleMicTestCommand}"
+                                                    Style="{StaticResource PillButtonStyle}"
+                                                    Background="#22222B" BorderBrush="#1CFFFFFF"
+                                                    Foreground="#F4F4F8" FontWeight="SemiBold"
+                                                    MinWidth="54" Height="30" Padding="13,0" />
+                                        </Grid>
+
+                                        <!-- Row 3: Check camera pill button -->
+                                        <Button Click="CheckCamera_Click"
+                                                HorizontalAlignment="Left"
+                                                Style="{StaticResource PillButtonStyle}"
+                                                Background="#1F1F27" BorderBrush="#1CFFFFFF"
+                                                Foreground="#F4F4F8" FontWeight="SemiBold"
+                                                Height="30" Padding="12,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconCamera}" Stroke="#E4E4EA" StrokeThickness="1.7"
+                                                      Width="13" Height="13" Stretch="Uniform" Margin="0,0,7,0"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                                <TextBlock Text="Check camera" FontSize="11.2" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
 
                             </Grid>
