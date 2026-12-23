@@ -326,7 +326,7 @@
                             </Button>
                         </StackPanel>
 
-                        <!-- Center Monochrome Icon Dock: Web Surfing · Now Playing (conditional) · AI · Converter · Tools -->
+                        <!-- Center Monochrome Icon Dock: Web Surfing · Notifications · Now Playing (conditional) · AI · Converter · Tools -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Button Command="{Binding SelectTabCommand}" CommandParameter="{x:Static enums:WidgetTab.WebSurfing}"
                                     ToolTip="Web Surfing" Style="{StaticResource DockIconButtonStyle}">
@@ -347,6 +347,36 @@
                                     </Path>
                                     <Border Height="2" CornerRadius="1" Background="#FFFFFF" Margin="0,3,0,0"
                                             Visibility="{Binding IsWebSurfingTab, Converter={StaticResource BoolToVisibility}}" Width="10" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Notifications Tab (Bell icon + pink unread dot when new notices exist) -->
+                            <Button Command="{Binding SelectTabCommand}" CommandParameter="{x:Static enums:WidgetTab.Notifications}"
+                                    ToolTip="Notifications" Style="{StaticResource DockIconButtonStyle}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Grid Width="15" Height="14">
+                                        <Path Data="{StaticResource IconBell}" StrokeThickness="1.75"
+                                              Width="13" Height="13" Stretch="Uniform"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="Stroke" Value="#5E5E68" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsNotificationsTab}" Value="True">
+                                                            <Setter Property="Stroke" Value="#FFFFFF" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                        <Ellipse Width="5" Height="5" Fill="#F48BA0"
+                                                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                 Margin="0,-1,-1,0"
+                                                 Visibility="{Binding Notifications.HasUnread, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                    <Border Height="2" CornerRadius="1" Background="#FFFFFF" Margin="0,3,0,0"
+                                            Visibility="{Binding IsNotificationsTab, Converter={StaticResource BoolToVisibility}}" Width="10" />
                                 </StackPanel>
                             </Button>
 
@@ -738,6 +768,280 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
+                                </Grid>
+
+                                <!-- ════════════════ 0B. NOTIFICATIONS DRAWER TAB ════════════════ -->
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsNotificationsTab}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Grouped Notification Cards -->
+                                    <ScrollViewer Grid.Row="0" Style="{StaticResource SlimScrollViewer}"
+                                                  Visibility="{Binding Notifications.HasNotifications, Converter={StaticResource BoolToVisibility}}"
+                                                  Padding="0,2,2,0">
+                                        <ItemsControl ItemsSource="{Binding Notifications.Groups}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#13131A"
+                                                            BorderBrush="#16FFFFFF"
+                                                            BorderThickness="1"
+                                                            CornerRadius="12"
+                                                            Margin="0,0,0,6"
+                                                            ClipToBounds="True">
+                                                        <StackPanel>
+                                                            <!-- Group Header Row (matches compact rounded notification card + direct × dismiss button) -->
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <Button Grid.Column="0"
+                                                                        Command="{Binding DataContext.Notifications.ToggleGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Cursor="Hand"
+                                                                        Focusable="False"
+                                                                        HorizontalContentAlignment="Stretch">
+                                                                    <Button.Template>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border x:Name="CardHit" Background="Transparent" Padding="11,9,6,9">
+                                                                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                                                            </Border>
+                                                                            <ControlTemplate.Triggers>
+                                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                                    <Setter TargetName="CardHit" Property="Background" Value="#0CFFFFFF" />
+                                                                                </Trigger>
+                                                                                <Trigger Property="IsPressed" Value="True">
+                                                                                    <Setter TargetName="CardHit" Property="Opacity" Value="0.82" />
+                                                                                </Trigger>
+                                                                            </ControlTemplate.Triggers>
+                                                                        </ControlTemplate>
+                                                                    </Button.Template>
+
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                        </Grid.ColumnDefinitions>
+
+                                                                        <!-- App Icon / Monogram + Rose-Pink Unread Dot -->
+                                                                        <Grid Grid.Column="0" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                                            <Border Width="34" Height="34" CornerRadius="9"
+                                                                                    Background="{Binding BadgeBackground}"
+                                                                                    BorderBrush="#16FFFFFF" BorderThickness="1"
+                                                                                    HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                                                <Grid>
+                                                                                    <TextBlock Text="{Binding BadgeLabel}"
+                                                                                               Foreground="{Binding BadgeForeground}"
+                                                                                               FontSize="13.5" FontWeight="SemiBold"
+                                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                               Visibility="{Binding HasLogo, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                                                    <Image Source="{Binding AppLogo}"
+                                                                                           Width="22" Height="22"
+                                                                                           Stretch="Uniform"
+                                                                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                           Visibility="{Binding HasLogo, Converter={StaticResource BoolToVisibility}}" />
+                                                                                </Grid>
+                                                                            </Border>
+                                                                            <Ellipse Width="7" Height="7" Fill="#F48BA0"
+                                                                                     Stroke="#13131A" StrokeThickness="1.2"
+                                                                                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                                                     Margin="0,-1,0,0"
+                                                                                     Visibility="{Binding HasUnread, Converter={StaticResource BoolToVisibility}}" />
+                                                                        </Grid>
+
+                                                                        <!-- Title + App Name -->
+                                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                                            <TextBlock Text="{Binding LatestTitle}"
+                                                                                       FontSize="12.5" FontWeight="SemiBold"
+                                                                                       Foreground="#F4F4F8"
+                                                                                       TextTrimming="CharacterEllipsis" />
+                                                                            <TextBlock Text="{Binding AppName}"
+                                                                                       FontSize="11" Foreground="#8C8C98"
+                                                                                       Margin="0,1,0,0"
+                                                                                       TextTrimming="CharacterEllipsis" />
+                                                                        </StackPanel>
+
+                                                                        <!-- Monospace Timestamp + Pink Overflow Count (+4) -->
+                                                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                                            <TextBlock Text="{Binding LatestTimeText}"
+                                                                                       FontFamily="Cascadia Mono, Consolas, Segoe UI"
+                                                                                       FontSize="10.5" Foreground="#C4C4CE"
+                                                                                       HorizontalAlignment="Right" />
+                                                                            <TextBlock Text="{Binding AdditionalText}"
+                                                                                       FontFamily="Cascadia Mono, Consolas, Segoe UI"
+                                                                                       FontSize="10.5" FontWeight="SemiBold"
+                                                                                       Foreground="#F48BA0"
+                                                                                       HorizontalAlignment="Right"
+                                                                                       Margin="0,2,0,0">
+                                                                                <TextBlock.Style>
+                                                                                    <Style TargetType="TextBlock">
+                                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                                        <Style.Triggers>
+                                                                                            <MultiDataTrigger>
+                                                                                                <MultiDataTrigger.Conditions>
+                                                                                                    <Condition Binding="{Binding HasAdditional}" Value="True" />
+                                                                                                    <Condition Binding="{Binding IsExpanded}" Value="False" />
+                                                                                                </MultiDataTrigger.Conditions>
+                                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                                            </MultiDataTrigger>
+                                                                                        </Style.Triggers>
+                                                                                    </Style>
+                                                                                </TextBlock.Style>
+                                                                            </TextBlock>
+                                                                            <TextBlock Text="Hide"
+                                                                                       FontSize="9.5" Foreground="#6E6E78"
+                                                                                       HorizontalAlignment="Right"
+                                                                                       Margin="0,2,0,0"
+                                                                                       Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}" />
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </Button>
+
+                                                                <!-- Direct Cross Button to clear this notification (or group when collapsed & >1) -->
+                                                                <Button Grid.Column="1"
+                                                                        Command="{Binding DataContext.Notifications.DismissGroupCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        ToolTip="{Binding DismissButtonTooltip}"
+                                                                        Style="{StaticResource TransportGhostButtonStyle}"
+                                                                        Foreground="#7E7E8A"
+                                                                        Width="22" Height="22"
+                                                                        Margin="2,0,9,0"
+                                                                        VerticalAlignment="Center">
+                                                                    <Path Data="{StaticResource IconClose}"
+                                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                                          StrokeThickness="1.6"
+                                                                          Width="8" Height="8" Stretch="Uniform"
+                                                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                                                </Button>
+                                                            </Grid>
+
+                                                            <!-- Expanded Notice Details + Per-Notice Dismiss -->
+                                                            <Border BorderBrush="#12FFFFFF" BorderThickness="0,1,0,0"
+                                                                    Padding="12,6,8,6"
+                                                                    Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                                                                <ItemsControl ItemsSource="{Binding Items}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Grid Margin="0,3">
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="*" />
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                    <ColumnDefinition Width="Auto" />
+                                                                                </Grid.ColumnDefinitions>
+
+                                                                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                                                    <TextBlock Text="{Binding Title}"
+                                                                                               FontSize="11.2" FontWeight="Medium"
+                                                                                               Foreground="#E4E4EA"
+                                                                                               TextWrapping="Wrap" />
+                                                                                    <TextBlock Text="{Binding Body}"
+                                                                                               FontSize="10.5" Foreground="#8C8C98"
+                                                                                               TextWrapping="Wrap"
+                                                                                               Margin="0,1,0,0"
+                                                                                               Visibility="{Binding HasBody, Converter={StaticResource BoolToVisibility}}" />
+                                                                                </StackPanel>
+
+                                                                                <TextBlock Grid.Column="1" Text="{Binding TimeText}"
+                                                                                           FontFamily="Cascadia Mono, Consolas, Segoe UI"
+                                                                                           FontSize="9.8" Foreground="#6E6E78"
+                                                                                           VerticalAlignment="Top" Margin="0,2,6,0" />
+
+                                                                                <Button Grid.Column="2"
+                                                                                        Command="{Binding DataContext.Notifications.DismissNotificationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                        CommandParameter="{Binding}"
+                                                                                        ToolTip="Dismiss notification"
+                                                                                        Style="{StaticResource TransportGhostButtonStyle}"
+                                                                                        Width="20" Height="20" VerticalAlignment="Top">
+                                                                                    <Path Data="{StaticResource IconClose}" Stroke="#71717A" StrokeThickness="1.5"
+                                                                                          Width="7.5" Height="7.5" Stretch="Uniform" />
+                                                                                </Button>
+                                                                            </Grid>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+
+                                    <!-- Empty / Permission State -->
+                                    <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                Visibility="{Binding Notifications.HasNotifications, Converter={StaticResource InverseBoolToVisibility}}">
+                                        <Path Data="{StaticResource IconBell}" Stroke="#464652" StrokeThickness="1.6"
+                                              Width="20" Height="20" Stretch="Uniform"
+                                              HorizontalAlignment="Center" Margin="0,0,0,8"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        <TextBlock Text="{Binding Notifications.EmptyTitle}"
+                                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#D4D4DC"
+                                                   HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Notifications.EmptySubtitle}"
+                                                   FontSize="10.5" Foreground="#71717A"
+                                                   HorizontalAlignment="Center" Margin="0,3,0,0"
+                                                   TextAlignment="Center" MaxWidth="360" TextWrapping="Wrap" />
+                                        <Button Content="Allow notifications"
+                                                Command="{Binding Notifications.RequestPermissionCommand}"
+                                                Visibility="{Binding Notifications.NeedsAllowAction, Converter={StaticResource BoolToVisibility}}"
+                                                Style="{StaticResource PillButtonStyle}"
+                                                Margin="0,10,0,0" HorizontalAlignment="Center" />
+                                        <Button Content="Open Windows Settings"
+                                                Command="{Binding Notifications.OpenNotificationSettingsCommand}"
+                                                Visibility="{Binding Notifications.NeedsSettingsAction, Converter={StaticResource BoolToVisibility}}"
+                                                Style="{StaticResource PillButtonStyle}"
+                                                Margin="0,10,0,0" HorizontalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <!-- Centered Summary + Clear All Footer (matches reference layout) -->
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding Notifications.SummaryText}"
+                                                   FontSize="11.5" Foreground="#8C8C96"
+                                                   VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <Button Content="Clear all"
+                                                Command="{Binding Notifications.ClearAllCommand}"
+                                                IsEnabled="{Binding Notifications.HasNotifications}"
+                                                Cursor="Hand" Focusable="False"
+                                                VerticalAlignment="Center">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="ClearBd" Background="Transparent" CornerRadius="6" Padding="7,2">
+                                                        <TextBlock x:Name="ClearTxt" Text="{TemplateBinding Content}"
+                                                                   FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="ClearBd" Property="Background" Value="#16FFFFFF" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsPressed" Value="True">
+                                                            <Setter TargetName="ClearBd" Property="Opacity" Value="0.7" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsEnabled" Value="False">
+                                                            <Setter TargetName="ClearTxt" Property="Opacity" Value="0.32" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
 
                                 <!-- ════════════════ 1. NOW PLAYING TAB (VISIBLE ONLY WHEN PLAYING) ════════════════ -->

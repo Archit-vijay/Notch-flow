@@ -8,7 +8,7 @@ It provides a fluid, context-aware interactive notch pinned to the top center of
 1. **Smart Web Surfing & Reactive Now Playing**: Quick-launches **YT Music**, **YouTube**, and **Spotify** (preferring installed Windows desktop apps/PWAs or falling back to browser links), while dynamically revealing the Now Playing HUD (`SystemMediaBridge`) only while those platforms play.
 2. **Integrated AI Assistant HUD**: Instant access to Gemini, OpenAI, Claude, and local models (Ollama) with DPAPI-encrypted BYOK storage.
 3. **Quick File Converter**: Instant drag-and-drop file format conversions (images, Markdown/JSON/text, and local FFmpeg media when available on `PATH`).
-4. **Modular Widget Architecture**: Pluggable widgets (`IWidgetPlugin`) and real hardware controls (CoreAudio master volume, `Ctrl + Alt + M` global mic mute).
+4. **System Tools & Audio Controls**: Real hardware controls (CoreAudio master volume, `Ctrl + Alt + M` global mic mute), network status, and clipboard snippet preview.
 
 ---
 
@@ -48,27 +48,25 @@ NotchFlow/
 │   └── DECISIONS.md            # Architectural Decision Records (ADRs)
 └── src/
     ├── NotchFlow.App/          # WPF Presentation layer (Views, ViewModels, Controls)
-    │   ├── Assets/             # Icons, vector resources, sounds
-    │   ├── Behaviors/          # WPF blend behaviors (hover, drag-and-drop)
-    │   ├── Controls/           # Custom notch widgets, capsule sliders, lyric views
-    │   ├── Styles/             # Fluent 2 XAML themes, brush dictionaries
-    │   ├── ViewModels/         # MainNotchViewModel, MediaViewModel, AIViewModel
+    │   ├── Controls/           # PixelCatSprites
+    │   ├── Converters/         # InverseBoolToVisibilityConverter
+    │   ├── ViewModels/         # NotchViewModel, MediaViewModel, NotificationViewModel
     │   └── Views/              # NotchWindow.xaml, SettingsWindow.xaml
-    ├── NotchFlow.Core/         # Shared contracts, plugin interfaces, domain entities
-    │   ├── Contracts/          # IWidgetPlugin, IMediaService, IAIService, IConverter
-    │   ├── Events/             # Weak-referenced EventAggregator message types
-    │   └── Models/             # TrackInfo, AIConversation, ConversionJob, WidgetConfig
+    ├── NotchFlow.Core/         # Shared enums, domain models, and PixelCatEngine
+    │   ├── Enums/              # NotchState, WidgetTab
+    │   ├── Models/             # MediaModels.cs, NotificationModels.cs
+    │   └── Pets/               # PixelCatEngine
     ├── NotchFlow.Native/       # Low-level Windows OS interop
-    │   ├── Audio/              # EndpointVolumeWatcher, MasterMicController
-    │   ├── Display/            # MultiMonitorManager, FullscreenDetector
+    │   ├── Hooks/              # NonActivatingWindowHook
     │   ├── Hotkeys/            # GlobalHotkeyHook
-    │   └── Win32/              # NativeMethods, WindowStyles, DwmApiWrappers
+    │   └── Win32/              # NativeMethods
     └── NotchFlow.Services/     # Business logic & background workers
-        ├── AI/                 # Hybrid AI providers (OpenAI, Claude, Gemini, WebSession)
-        ├── Conversion/         # FFmpegService, DocumentConversionService
-        ├── Media/              # HeadlessSpotifyService, YouTubeMusicService, GsmtcBridge
-        ├── Network/            # LocalQrTransferServer, WifiDirectService
-        └── Storage/            # EncryptedSettingsStore, ClipboardHistoryRepository
+        ├── AI/                 # AiAssistantService (Gemini, OpenAI, Claude, Ollama)
+        ├── Audio/              # SystemAudioService (CoreAudio)
+        ├── Conversion/         # FileConverterService
+        ├── Media/              # PlatformLauncherService, SystemMediaBridge (GSMTC)
+        ├── Notifications/      # SystemNotificationService (UserNotificationListener)
+        └── Storage/            # SecureTokenStore (DPAPI)
 ```
 
 ---

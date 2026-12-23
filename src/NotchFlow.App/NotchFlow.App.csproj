@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="NotchFlow.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NotchFlow.Core\NotchFlow.Core.csproj" />
     <ProjectReference Include="..\NotchFlow.Native\NotchFlow.Native.csproj" />
     <ProjectReference Include="..\NotchFlow.Services\NotchFlow.Services.csproj" />

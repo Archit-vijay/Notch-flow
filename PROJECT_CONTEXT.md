@@ -47,14 +47,14 @@ NotchFlow is structured into decoupled layers to ensure responsiveness, safety, 
 |                         VIEW-MODEL LAYER                                |
 |                   (CommunityToolkit.Mvvm)                               |
 |                                                                         |
-|            NotchViewModel                  MediaViewModel               |
+|    NotchViewModel        MediaViewModel       NotificationViewModel     |
 +------------------------------------+------------------------------------+
-                                     | Models & Contracts
+                                     | Models
 +------------------------------------+------------------------------------+
 |                       CORE & DOMAIN LAYER                               |
 |                                                                         |
 |  - PixelCatEngine   - WebLauncherItem / SystemMediaSnapshot             |
-|  - WidgetTab / NotchState   - IWidgetPlugin                             |
+|  - WidgetTab / NotchState   - SystemNotificationItem                    |
 +------------------------------------+------------------------------------+
                                      |
          +---------------------------+---------------------------+
@@ -65,9 +65,10 @@ NotchFlow is structured into decoupled layers to ensure responsiveness, safety, 
 | - PlatformLauncherService      |             | - NonActivatingWindowHook|
 |   (Desktop App / Browser URLs) |             |   (WS_EX_NOACTIVATE)     |
 | - SystemMediaBridge (GSMTC)    |             | - GlobalHotkeyHook       |
-| - AiAssistantService (BYOK)    |             |   (Ctrl + Alt + M)       |
-| - FileConverterService         |             | - NativeMethods          |
-| - SystemAudioService & DPAPI   |             | - ScreenBoundsHelper     |
+| - SystemNotificationService    |             |   (Ctrl + Alt + M)       |
+| - AiAssistantService (BYOK)    |             | - NativeMethods          |
+| - FileConverterService         |             |                          |
+| - SystemAudioService & DPAPI   |             |                          |
 +--------------------------------+             +--------------------------+
 ```
 

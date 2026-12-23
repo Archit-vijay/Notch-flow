@@ -5,6 +5,7 @@ using NotchFlow.App.Views;
 using NotchFlow.Services.AI;
 using NotchFlow.Services.Audio;
 using NotchFlow.Services.Media;
+using NotchFlow.Services.Notifications;
 using Wpf.Ui.Appearance;
 
 namespace NotchFlow.App;
@@ -18,6 +19,7 @@ public partial class App : Application
     private NotchWindow? _notchWindow;
     private NotchViewModel? _notchVm;
     private SystemMediaBridge? _gsmtc;
+    private SystemNotificationService? _notifications;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -40,17 +42,20 @@ public partial class App : Application
             ApplicationThemeManager.Apply(ApplicationTheme.Dark);
 
             _gsmtc = new SystemMediaBridge();
+            _notifications = new SystemNotificationService();
             var launcher     = new PlatformLauncherService();
             var audioService = new SystemAudioService();
             var aiService    = new AiAssistantService();
             var mediaVm      = new MediaViewModel(_gsmtc, launcher);
-            _notchVm         = new NotchViewModel(mediaVm, audioService, aiService);
+            var notifVm      = new NotificationViewModel(_notifications);
+            _notchVm         = new NotchViewModel(mediaVm, notifVm, audioService, aiService);
 
             _notchWindow = new NotchWindow(_notchVm);
             _notchWindow.Show();
 
-            // Start event-driven OS GSMTC detection for Spotify Desktop / YouTube / YT Music
+            // Start event-driven OS GSMTC detection & Windows notification listener
             _ = _gsmtc.InitializeAsync();
+            _ = _notifications.InitializeAsync();
 
             File.WriteAllText(Path.Combine(LogDir, "startup_success.log"), $"Window shown at {DateTime.Now}\n");
         }
@@ -63,6 +68,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _gsmtc?.Dispose();
+        _notifications?.Dispose();
         _notchVm?.Dispose();
         base.OnExit(e);
     }

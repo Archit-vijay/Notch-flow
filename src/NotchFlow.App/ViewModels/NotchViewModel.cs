@@ -15,13 +15,13 @@ namespace NotchFlow.App.ViewModels;
 
 public partial class NotchViewModel : ObservableObject, IDisposable
 {
-    private readonly DispatcherTimer _clockTimer;
     private readonly Dispatcher _dispatcher = Application.Current.Dispatcher;
     private readonly SystemAudioService _audio;
     private readonly AiAssistantService _ai;
     private bool _syncingAudioProp;
 
     public MediaViewModel Media { get; }
+    public NotificationViewModel Notifications { get; }
     public AiAssistantService AiService => _ai;
 
     [ObservableProperty]
@@ -41,20 +41,19 @@ public partial class NotchViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWebSurfingTab))]
+    [NotifyPropertyChangedFor(nameof(IsNotificationsTab))]
     [NotifyPropertyChangedFor(nameof(IsMediaTab))]
     [NotifyPropertyChangedFor(nameof(IsAiTab))]
     [NotifyPropertyChangedFor(nameof(IsConverterTab))]
     [NotifyPropertyChangedFor(nameof(IsToolsTab))]
     private WidgetTab _activeTab = WidgetTab.WebSurfing;
 
-    public bool IsWebSurfingTab => ActiveTab == WidgetTab.WebSurfing;
-    public bool IsMediaTab      => ActiveTab == WidgetTab.Media;
-    public bool IsAiTab         => ActiveTab == WidgetTab.AI;
-    public bool IsConverterTab  => ActiveTab == WidgetTab.Converter;
-    public bool IsToolsTab      => ActiveTab == WidgetTab.Tools;
-
-    [ObservableProperty]
-    private string _currentTime = DateTime.Now.ToString("HH:mm");
+    public bool IsWebSurfingTab    => ActiveTab == WidgetTab.WebSurfing;
+    public bool IsNotificationsTab => ActiveTab == WidgetTab.Notifications;
+    public bool IsMediaTab         => ActiveTab == WidgetTab.Media;
+    public bool IsAiTab            => ActiveTab == WidgetTab.AI;
+    public bool IsConverterTab     => ActiveTab == WidgetTab.Converter;
+    public bool IsToolsTab         => ActiveTab == WidgetTab.Tools;
 
     // ── System Audio (real hardware state) ─────────────────────────────────
     [ObservableProperty]
@@ -112,22 +111,16 @@ public partial class NotchViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<string> ConverterTargets { get; } = [];
 
-    // ── Resting pill track text ────────────────────────────────────────────
-    public string CurrentTrackTitle => Media.CurrentTrackTitle;
-
-    public NotchViewModel(MediaViewModel media, SystemAudioService audio, AiAssistantService ai)
+    public NotchViewModel(MediaViewModel media, NotificationViewModel notifications, SystemAudioService audio, AiAssistantService ai)
     {
-        Media  = media;
-        _audio = audio;
-        _ai    = ai;
+        Media         = media;
+        Notifications = notifications;
+        _audio        = audio;
+        _ai           = ai;
 
         Media.PropertyChanged += (s, e) =>
         {
-            if (e.PropertyName == nameof(MediaViewModel.CurrentTrackTitle))
-            {
-                OnPropertyChanged(nameof(CurrentTrackTitle));
-            }
-            else if (e.PropertyName == nameof(MediaViewModel.ShowMediaPill))
+            if (e.PropertyName == nameof(MediaViewModel.ShowMediaPill))
             {
                 if (!Media.ShowMediaPill && ActiveTab == WidgetTab.Media)
                     ActiveTab = WidgetTab.WebSurfing;
@@ -156,10 +149,6 @@ public partial class NotchViewModel : ObservableObject, IDisposable
         });
 
         RefreshSystemStatus();
-
-        _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _clockTimer.Tick += (s, e) => CurrentTime = DateTime.Now.ToString("HH:mm");
-        _clockTimer.Start();
     }
 
     partial void OnSystemVolumeChanged(double value)
@@ -215,6 +204,8 @@ public partial class NotchViewModel : ObservableObject, IDisposable
         ActiveTab = tab;
         if (tab == WidgetTab.Tools)
             RefreshSystemStatus();
+        else if (tab == WidgetTab.Notifications)
+            _ = Notifications.RefreshIfAllowedAsync();
     }
 
     [RelayCommand]
@@ -390,8 +381,8 @@ public partial class NotchViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
-        _clockTimer.Stop();
         Media.Dispose();
+        Notifications.Dispose();
         _audio.Dispose();
         _ai.Dispose();
     }

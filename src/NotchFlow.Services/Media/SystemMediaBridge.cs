@@ -50,19 +50,6 @@ public sealed class SystemMediaBridge : IDisposable
         catch { }
     }
 
-    public async Task SendStopAsync()
-    {
-        if (_activeSession is null) return;
-        try
-        {
-            // TryStopAsync stops cleanly if supported; fall back to Pause so YouTube/Spotify stops playing immediately
-            var stopped = await _activeSession.TryStopAsync();
-            if (!stopped)
-                await _activeSession.TryPauseAsync();
-        }
-        catch { }
-    }
-
     public async Task TrySeekAsync(TimeSpan position)
     {
         if (_activeSession is null) return;

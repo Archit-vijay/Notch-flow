@@ -13,6 +13,9 @@ Pinned at the top center of the primary display, NotchFlow expands smoothly on h
 - **Smart Web Surfing Dock**
   - Quick-launch cards for **YT Music**, **YouTube**, and **Spotify**, plus custom persistent website shortcuts (`+ Add a site`).
   - Automatically checks whether a platform's Windows desktop app / Store package / Start Menu PWA is installed and launches it directly—or falls back cleanly to your default browser (`music.youtube.com`, `youtube.com`, `open.spotify.com`).
+- **Windows Notification Drawer (`SystemNotificationService`)**
+  - Displays live Windows toast notifications via `UserNotificationListener` grouped by app with real app icons (or branded monogram fallbacks), unread dot indicators, `+N` overflow counts, expandable per-notice details, per-card/per-notice `×` dismiss buttons, and a `Clear all` action.
+  - Uses push events when available and falls back to lightweight `2s` polling when unpackaged, persisting dismissed IDs locally so cleared alerts stay dismissed.
 - **Reactive Now Playing HUD (`SystemMediaBridge`)**
   - Uses Windows GSMTC (`GlobalSystemMediaTransportControlsSessionManager`) to mirror **YT Music**, **YouTube**, and **Spotify** playback automatically.
   - The resting pill transitions subtly from the pixel cat to cover art, track title (or `YouTube Playing`), and animated beat bars—waiting an `8s` grace period after pause/stop before settling back to the cat.
@@ -32,7 +35,7 @@ Pinned at the top center of the primary display, NotchFlow expands smoothly on h
 
 - **Runtime:** .NET 9 (`net9.0-windows10.0.19041.0`)
 - **UI:** WPF, CommunityToolkit.Mvvm, WPF-UI
-- **System Integration:** Win32 `User32.dll` hooks, WinRT `GlobalSystemMediaTransportControlsSessionManager`, `NAudio.CoreAudioApi` (`MMDeviceAPI`)
+- **System Integration:** Win32 `User32.dll` hooks, WinRT `GlobalSystemMediaTransportControlsSessionManager` & `UserNotificationListener`, `NAudio.CoreAudioApi` (`MMDeviceAPI`)
 - **Testing:** xUnit (`NotchFlow.Tests`)
 
 ---
@@ -42,12 +45,12 @@ Pinned at the top center of the primary display, NotchFlow expands smoothly on h
 ```text
 NotchFlow/
 ├── src/
-│   ├── NotchFlow.Core/        # Enums, models, contracts, and PixelCatEngine
-│   ├── NotchFlow.Native/      # Win32 WS_EX_NOACTIVATE hooks, global hotkeys, display alignment
-│   ├── NotchFlow.Services/    # PlatformLauncherService, GSMTC bridge, CoreAudio, AI, FileConverter, DPAPI storage
+│   ├── NotchFlow.Core/        # Enums, models, and PixelCatEngine
+│   ├── NotchFlow.Native/      # Win32 WS_EX_NOACTIVATE hooks and global hotkeys
+│   ├── NotchFlow.Services/    # PlatformLauncherService, GSMTC bridge, Notifications, CoreAudio, AI, FileConverter, DPAPI storage
 │   └── NotchFlow.App/         # WPF presentation layer, ViewModels, Views, sprites
 ├── tests/
-│   └── NotchFlow.Tests/       # Unit & service tests (PixelCatEngine, launcher, GSMTC classification, converter, audio)
+│   └── NotchFlow.Tests/       # Unit & service tests (PixelCatEngine, notifications, launcher, GSMTC, converter, audio)
 ├── docs/
 │   └── DECISIONS.md           # Architectural Decision Records (ADRs)
 ├── ROADMAP.md

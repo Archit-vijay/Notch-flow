@@ -3,15 +3,13 @@ namespace NotchFlow.Core.Enums;
 public enum NotchState
 {
     Resting,
-    Expanding,
-    Expanded,
-    Collapsing,
-    GamingStrip
+    Expanded
 }
 
 public enum WidgetTab
 {
     WebSurfing,
+    Notifications,
     Media,
     AI,
     Converter,
